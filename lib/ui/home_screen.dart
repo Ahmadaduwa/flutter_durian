@@ -7,7 +7,6 @@ import 'package:permission_handler/permission_handler.dart';
 import '../services/classifier.dart';
 import '../models/scan_model.dart';
 import '../services/database_helper.dart';
-import 'history_screen.dart';
 import '../utils/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {

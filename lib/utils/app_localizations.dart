@@ -9,54 +9,45 @@ class AppLocalizations {
     languageNotifier.value = lang;
   }
 
-  static const Map<String, Map<String, String>> _localizedValues = {
+  static final Map<String, Map<String, String>> _localizedValues = {
     'en': {
       'app_name': 'Durian Leaf AI',
       'dashboard': 'Dashboard',
-      'scan': 'Scan',
+      'scan': 'Scan Disease',
       'history': 'History',
-      'learn': 'Learn',
+      'encyclopedia': 'Encyclopedia',
       'settings': 'Settings',
+      'welcome': 'Welcome to Durian Leaf AI',
+      'recent_activity': 'Recent Activity',
       'total_scans': 'Total Scans',
       'healthy_pct': 'Healthy %',
       'issues_found': 'Issues Found',
-      'welcome': 'Welcome Back,',
-      'today': 'Today',
-      'recent_activity': 'Recent Activity',
-      'no_scans': 'No scans yet. Start working!',
-      'clear_all': 'Clear All History',
-      'language': 'Language',
-      'version': 'Version',
-      'developer': 'Developer',
-      'confirm_delete': 'Confirm Delete',
-      'confirm_delete_msg':
-          'Are you sure you want to delete all history? This action cannot be undone.',
-      'cancel': 'Cancel',
-      'delete': 'Delete',
-      'success_cleared': 'History cleared!',
-      'feature_soon': 'Feature coming soon!',
-      'show_result': 'Show Result',
-      'new_scan': 'New Scan',
-      'visualize_heatmap': 'Visualize Heatmap',
+      'start_new_season': 'Start New Season',
+      'days_since_flowering': 'days',
+      'current_stage_label': 'CURRENT STAGE',
+      'weather_advisory': 'Weather Advisory', // Updated Key
+      'smart_advisory': 'Smart Advisory', // Added
+      'weather_error': 'Weather unavailable', // Added
+      'retry': 'Retry', // Added
+      'local': 'Local', // Added
+      'no_scans': 'No recent scans found.',
       'diagnosis_result': 'DIAGNOSIS RESULT',
       'confidence': 'Confidence',
-      'analyzing': 'Analyzing Leaf...',
-      'encyclopedia': 'Encyclopedia',
-      'symptoms': 'Symptoms:',
-      'treatment': 'Treatment:',
-      'heatmap': 'Grad-CAM Simulation',
-      // New Labels
-      'Algal Leaf Spot': 'Algal Leaf Spot',
-      'Allocaridara': 'Allocaridara',
-      'Leaf Blight': 'Leaf Blight',
-      'Phomopsis Leaf Spot': 'Phomopsis Leaf Spot',
-      'Healthy Leaf': 'Healthy Leaf',
-      // Legacy Labels (for old history)
-      'ALGAL_LEAF_SPOT': 'Algal Leaf Spot',
-      'ALLOCARIDARA_ATTACK': 'Allocaridara',
-      'LEAF_BLIGHT': 'Leaf Blight',
-      'PHOMOPSIS_LEAF_SPOT': 'Phomopsis Leaf Spot',
       'HEALTHY_LEAF': 'Healthy Leaf',
+      'prevention': 'Prevention:',
+      'read_more': 'Read More',
+      'lifecycle_calendar': 'Lifecycle Calendar',
+      // Lifecycle Service Keys (Match LifecycleService.dart)
+      'stage_growing': 'Growing Stage',
+      'stage_egg': 'Egg Size Stage',
+      'stage_milk': 'Milk Can Size Stage',
+      'stage_harvest': 'Harvest Window',
+      'advice_water_2_days': 'Water every 2 days for 15-20 minutes.',
+      'advice_increase_water':
+          'Increase water to 30-40 minutes for fruit expansion.',
+      'advice_check_harvest':
+          'Check for maturity (sounds loose, dry spines) before harvesting.',
+      'advice_monitor': 'Monitor for pests and diseases regularly.',
     },
     'th': {
       'app_name': 'ทุเรียน AI',
@@ -92,6 +83,8 @@ class AppLocalizations {
       'encyclopedia': 'สารานุกรมโรค',
       'symptoms': 'อาการ:',
       'treatment': 'การรักษา:',
+      'prevention': 'การป้องกัน:',
+      'read_more': 'อ่านเพิ่มเติม',
       'heatmap': 'การจำลอง Heatmap',
       // New Labels
       'Algal Leaf Spot': 'โรคจุดสนิม',
@@ -99,6 +92,26 @@ class AppLocalizations {
       'Leaf Blight': 'โรคใบไหม้',
       'Phomopsis Leaf Spot': 'โรคใบจุดโฟม็อปซิส',
       'Healthy Leaf': 'ใบปกติ',
+      // Lifecycle Calendar
+      'lifecycle_calendar': 'ปฏิทินวัฏจักรทุเรียน',
+      'days_since_flowering': 'วันหลังจากดอกบาน',
+      'current_stage_label': 'ระยะปัจจุบัน',
+      'advice_label': 'คำแนะนำประจำวัน',
+      'start_new_season': 'เริ่มฤดูกาลใหม่',
+      'new_season': 'ฤดูกาลใหม่',
+      'season_name': 'ชื่อฤดูกาล (เช่น ผลผลิตปี 2567)',
+      'flowering_date': 'วันที่ดอกบาน',
+      'save_season': 'บันทึกข้อมูล',
+      'select_date': 'เลือกวันที่',
+      'stage_egg': 'ระยะขนาดไข่ไก่',
+      'stage_milk': 'ระยะขนาดกระป๋องนม',
+      'stage_harvest': 'ระยะเก็บเกี่ยว',
+      'stage_growing': 'ระยะกำลังเจริญเติบโต',
+      'advice_water_2_days': 'ให้น้ำทุก 2 วัน นาน 15-20 นาที',
+      'advice_increase_water': 'เพิ่มการให้น้ำเป็น 30-40 นาที เพื่อขยายขนาดผล',
+      'advice_check_harvest':
+          'ตรวจสอบความแก่ (ฟังเสียงหลวม, หนามแห้ง) ก่อนเก็บเกี่ยว',
+      'advice_monitor': 'หมั่นตรวจสอบศัตรูพืชและโรคอย่างสม่ำเสมอ',
       // Legacy Labels
       'ALGAL_LEAF_SPOT': 'โรคจุดสนิม',
       'ALLOCARIDARA_ATTACK': 'เพลี้ยไก่แจ้',
