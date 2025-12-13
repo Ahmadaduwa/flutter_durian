@@ -3,16 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart'; // Added for Location
 import '../models/scan_model.dart';
-import '../models/season_model.dart';
 import '../models/weather_model.dart'; // Added
 import '../services/database_helper.dart';
-import '../services/lifecycle_service.dart';
+
 import '../services/weather_repository.dart'; // Added
 import 'package:intl/intl.dart';
 import '../utils/app_localizations.dart';
-import 'season_input_screen.dart';
-import 'activity_list_screen.dart';
 import 'widgets/weather_card.dart'; // Added extracted widget
+
+import 'widgets/phenology_calendar_card.dart';
+import 'widgets/phenology_help_dialog.dart';
+
+import 'widgets/stat_card.dart';
+import 'activity_list_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -23,16 +26,16 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   late Future<List<ScanModel>> _statsFuture;
-  late Future<SeasonModel?> _seasonFuture;
-  Future<WeatherModel?>? _weatherFuture; // Added
+  // late Future<SeasonModel?> _seasonFuture; // Replaced by PhenologyProvider
+  Future<WeatherModel?>? _weatherFuture;
   StreamSubscription? _dbSubscription;
-  final WeatherRepository _weatherRepo = WeatherRepository(); // Added
+  final WeatherRepository _weatherRepo = WeatherRepository();
 
   @override
   void initState() {
     super.initState();
     _refreshData();
-    _initWeather(); // Start weather fetch
+    _initWeather();
     _dbSubscription = DatabaseHelper().onDatabaseChanged.listen((_) {
       _refreshData();
     });
@@ -51,35 +54,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<WeatherModel?> _fetchWeatherWithLocation() async {
-    // 1. Check Permissions
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
-        throw Exception('Location permission denied');
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          throw Exception('Location permission denied');
+        }
       }
+
+      if (permission == LocationPermission.deniedForever) {
+        throw Exception('Location permission denied forever');
+      }
+
+      // Add timeout to prevent hanging
+      Position position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 5),
+        ),
+      );
+
+      return await _weatherRepo.getWeather(
+        position.latitude,
+        position.longitude,
+      );
+    } catch (e) {
+      debugPrint("Weather Error: $e");
+      return null; // Return null on error so UI shows "Unavailable" instead of spinning
     }
-
-    if (permission == LocationPermission.deniedForever) {
-      throw Exception('Location permission denied forever');
-    }
-
-    // 2. Get Location & Fetch Weather
-    // Note: using getCurrentPosition might be slow, so we do it inside the future
-    Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.medium,
-    );
-
-    return _weatherRepo.getWeather(position.latitude, position.longitude);
   }
 
   void _refreshData() {
     if (mounted) {
       setState(() {
         _statsFuture = DatabaseHelper().getScans();
-        _seasonFuture = DatabaseHelper().getCurrentSeason();
-        // We don't refresh weather here automatically on every DB change to avoid spamming API,
-        // but user can pull-to-refresh.
+        // _seasonFuture = DatabaseHelper().getCurrentSeason();
       });
     }
   }
@@ -109,6 +119,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
             elevation: 0,
             actions: [
               IconButton(
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const PhenologyHelpDialog(),
+                  );
+                },
+                icon: const Icon(Icons.settings, color: Colors.blue),
+              ),
+              IconButton(
                 onPressed: _refreshData,
                 icon: const Icon(Icons.refresh, color: Colors.blue),
               ),
@@ -133,7 +154,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.blue.withOpacity(0.3),
+                          color: Colors.blue.withValues(alpha: 0.3),
                           blurRadius: 10,
                           offset: const Offset(0, 5),
                         ),
@@ -167,7 +188,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -176,7 +197,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                             const Spacer(),
-                            // GAP Logbook Button
                             GestureDetector(
                               onTap: () {
                                 Navigator.push(
@@ -244,7 +264,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
 
-                  // Lifecycle Calendar Card
+                  // Lifecycle Calendar Card (Replaced by Phenology)
                   Text(
                     AppLocalizations.get('lifecycle_calendar'),
                     style: GoogleFonts.outfit(
@@ -254,22 +274,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  FutureBuilder<SeasonModel?>(
-                    future: _seasonFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
+                  const PhenologyCalendarCard(),
 
-                      final season = snapshot.data;
-                      if (season == null) {
-                        return _buildStartSeasonCard();
-                      }
-
-                      return _buildLifecycleCard(season);
-                    },
-                  ),
-
+                  // Keeping existing season logic for backwards compatibility if needed,
+                  // but Phenology Card is now the primary display.
+                  // FutureBuilder<SeasonModel?>(... removed ...)
                   const SizedBox(height: 24),
 
                   // Stats Section
@@ -310,20 +319,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: _buildStatCard(
-                                  AppLocalizations.get('total_scans'),
-                                  "$total",
-                                  Colors.orange,
-                                  Icons.history,
+                                child: StatCard(
+                                  title: AppLocalizations.get('total_scans'),
+                                  value: "$total",
+                                  color: Colors.orange,
+                                  icon: Icons.history,
                                 ),
                               ),
                               const SizedBox(width: 16),
                               Expanded(
-                                child: _buildStatCard(
-                                  AppLocalizations.get('healthy_pct'),
-                                  "$healthyPct%",
-                                  Colors.green,
-                                  Icons.eco,
+                                child: StatCard(
+                                  title: AppLocalizations.get('healthy_pct'),
+                                  value: "$healthyPct%",
+                                  color: Colors.green,
+                                  icon: Icons.eco,
                                 ),
                               ),
                             ],
@@ -332,11 +341,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: _buildStatCard(
-                                  AppLocalizations.get('issues_found'),
-                                  "$diseased",
-                                  Colors.redAccent,
-                                  Icons.warning_amber,
+                                child: StatCard(
+                                  title: AppLocalizations.get('issues_found'),
+                                  value: "$diseased",
+                                  color: Colors.redAccent,
+                                  icon: Icons.warning_amber,
                                 ),
                               ),
                               const SizedBox(width: 16),
@@ -425,8 +434,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       ),
                                     ),
                                   ),
-                                )
-                                .toList(),
+                                ),
                         ],
                       );
                     },
@@ -437,202 +445,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildStartSeasonCard() {
-    return GestureDetector(
-      onTap: () async {
-        final result = await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const SeasonInputScreen()),
-        );
-        if (result == true) {
-          _refreshData();
-        }
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.green.shade50,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.green.shade200),
-        ),
-        child: Column(
-          children: [
-            const Icon(Icons.add_circle_outline, size: 48, color: Colors.green),
-            const SizedBox(height: 12),
-            Text(
-              AppLocalizations.get('start_new_season'),
-              style: GoogleFonts.outfit(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.green.shade800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLifecycleCard(SeasonModel season) {
-    final days = LifecycleService.calculateDaysSinceFlowering(
-      season.floweringDate,
-    );
-    final stageKey = LifecycleService.getStageKey(days);
-    final adviceKey = LifecycleService.getAdviceKey(days);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-        border: Border.all(color: Colors.orange.shade100),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    season.name,
-                    style: GoogleFonts.outfit(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                  Text(
-                    "$days ${AppLocalizations.get('days_since_flowering')}",
-                    style: GoogleFonts.outfit(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade800,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.wb_sunny, color: Colors.orange),
-              ),
-            ],
-          ),
-
-          const Divider(height: 32),
-
-          Text(
-            AppLocalizations.get('current_stage_label'),
-            style: GoogleFonts.outfit(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey[500],
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            AppLocalizations.get(stageKey),
-            style: GoogleFonts.outfit(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.tips_and_updates,
-                  color: Colors.blue,
-                  size: 20,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.get(adviceKey),
-                    style: GoogleFonts.outfit(
-                      fontSize: 14,
-                      color: Colors.blue.shade900,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatCard(
-    String title,
-    String value,
-    Color color,
-    IconData icon,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            value,
-            style: GoogleFonts.outfit(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 13),
-          ),
-        ],
-      ),
     );
   }
 }

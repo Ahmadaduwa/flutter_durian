@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:durian_leaf_ai/main.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  setUpAll(() {
+    // Initialize FFI for sqflite in tests
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  testWidgets('App loads and renders dashboard smoke test', (
+    WidgetTester tester,
+  ) async {
+    // Initialize date formatting for localization
+    await initializeDateFormatting('en', null);
+    await initializeDateFormatting('th', null);
+
     // Build our app and trigger a frame.
     await tester.pumpWidget(const MyApp(cameras: []));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Wait for initial data loading without waiting for infinite animations
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Verify that the dashboard title is present (checking english as default)
+    // The exact text depends on AppLocalizations, assuming 'Dashboard' or 'Durian Leaf AI'
+    // Based on previous file reads, 'app_name' is 'Durian Leaf AI'
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Check for App Name or some static text that should appear
+    // We saw 'Dashboard' text in the AppBar in DashboardScreen
+    expect(
+      find.text('Dashboard'),
+      findsWidgets,
+    ); // findsWidgets because it might be in title and body
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../models/weather_model.dart';
 import 'weather_service.dart';
 import 'database_helper.dart';
@@ -23,14 +24,14 @@ class WeatherRepository {
       return latestWeather;
     } catch (e) {
       // 3. Fallback to DB
-      print("Repository: API failed ($e), checking cache...");
+      debugPrint("Repository: API failed ($e), checking cache...");
 
       final cachedWeather = await _dbHelper.getCachedWeather();
       if (cachedWeather != null) {
         return cachedWeather;
       } else {
         // 4. No cache available
-        print("Repository: No cache found.");
+        debugPrint("Repository: No cache found.");
         throw Exception(
           "No internet and no cached weather data. Original error: $e",
         );

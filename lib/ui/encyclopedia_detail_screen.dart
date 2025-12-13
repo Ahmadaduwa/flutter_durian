@@ -39,7 +39,7 @@ class EncyclopediaDetailScreen extends StatelessWidget {
                   child: Icon(
                     Icons.spa,
                     size: 80,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
                 ),
                 // Note: Use Image.asset(disease.imageAsset, fit: BoxFit.cover) here when assets are ready
@@ -94,9 +94,9 @@ class EncyclopediaDetailScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
+        color: color.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.1)),
+        border: Border.all(color: color.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

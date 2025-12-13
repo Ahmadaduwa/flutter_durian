@@ -1,9 +1,7 @@
 import 'dart:io';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import '../models/activity_model.dart';
-import '../utils/app_localizations.dart';
+import 'package:durian_leaf_ai/models/activity_model.dart';
 
 class ExportService {
   static Future<String> generateCSV(List<ActivityModel> logs) async {

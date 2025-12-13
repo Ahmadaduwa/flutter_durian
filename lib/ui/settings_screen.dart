@@ -148,10 +148,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           TextButton(
             onPressed: () async {
+              // Capture the navigator and scaffold messenger before the async gap
+              final navigator = Navigator.of(context);
+              final messenger = ScaffoldMessenger.of(context);
+
               await DatabaseHelper().deleteAllScans();
-              if (mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
+
+              // Check if the widget is still in the tree
+              if (context.mounted) {
+                navigator.pop();
+                messenger.showSnackBar(
                   SnackBar(
                     content: Text(AppLocalizations.get('success_cleared')),
                     backgroundColor: Colors.green,

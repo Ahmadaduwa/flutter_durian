@@ -1,12 +1,24 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AppLocalizations {
   static final ValueNotifier<String> languageNotifier = ValueNotifier('en');
+  static const String _kLanguageKey = 'selected_language';
 
   static String get currentLanguage => languageNotifier.value;
 
-  static void switchLanguage(String lang) {
+  static Future<void> loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedLang = prefs.getString(_kLanguageKey);
+    if (savedLang != null) {
+      languageNotifier.value = savedLang;
+    }
+  }
+
+  static Future<void> switchLanguage(String lang) async {
     languageNotifier.value = lang;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLanguageKey, lang);
   }
 
   static final Map<String, Map<String, String>> _localizedValues = {
@@ -48,6 +60,33 @@ class AppLocalizations {
       'advice_check_harvest':
           'Check for maturity (sounds loose, dry spines) before harvesting.',
       'advice_monitor': 'Monitor for pests and diseases regularly.',
+      // GAP Logbook Keys
+      'gap_logbook': 'GAP Logbook',
+      'export_csv': 'Export CSV',
+      'log_activity': 'Log Activity',
+      'save_log': 'Save Log',
+      'date': 'Date',
+      'activity_type': 'Activity Type',
+      'input_name': 'Input Name',
+      'quantity': 'Quantity',
+      'unit': 'Unit',
+      'notes': 'Notes',
+      'optional_details': 'Optional details...',
+      'select_standard_formula': 'Select Standard Formula',
+      'or_type_custom': 'Or type custom name...',
+      'export_success': 'Export Successful',
+      'file_saved_at': 'File saved at:',
+      'export_failed': 'Export failed:',
+      'tap_to_add': 'No logs yet. Tap + to add.',
+      'act_fertilizing': 'Fertilizing',
+      'act_spraying': 'Spraying Chemicals',
+      'act_watering': 'Watering',
+      'act_disease_check': 'Disease Checking',
+      'act_harvesting': 'Harvesting',
+      'act_pruning': 'Pruning',
+      'heatmap': 'Heatmap',
+      'heatmap_unavailable': 'Heatmap data unavailable',
+      'heatmap_title': 'Heatmap Overlay',
     },
     'th': {
       'app_name': 'ทุเรียน AI',
@@ -85,7 +124,7 @@ class AppLocalizations {
       'treatment': 'การรักษา:',
       'prevention': 'การป้องกัน:',
       'read_more': 'อ่านเพิ่มเติม',
-      'heatmap': 'การจำลอง Heatmap',
+
       // New Labels
       'Algal Leaf Spot': 'โรคจุดสนิม',
       'Allocaridara': 'เพลี้ยไก่แจ้',
@@ -118,6 +157,33 @@ class AppLocalizations {
       'LEAF_BLIGHT': 'โรคใบไหม้',
       'PHOMOPSIS_LEAF_SPOT': 'โรคใบจุดโฟม็อปซิส',
       'HEALTHY_LEAF': 'ใบปกติ',
+      // GAP Logbook Keys
+      'gap_logbook': 'บันทึก GAP',
+      'export_csv': 'ส่งออก CSV',
+      'log_activity': 'บันทึกกิจกรรม',
+      'save_log': 'บันทึก',
+      'date': 'วันที่',
+      'activity_type': 'ประเภทกิจกรรม',
+      'input_name': 'ชื่อปัจจัยการผลิต',
+      'quantity': 'ปริมาณ',
+      'unit': 'หน่วย',
+      'notes': 'หมายเหตุ',
+      'optional_details': 'รายละเอียดเพิ่มเติม...',
+      'select_standard_formula': 'เลือกสูตรมาตรฐาน',
+      'or_type_custom': 'หรือพิมพ์ชื่อเอง...',
+      'export_success': 'ส่งออกสำเร็จ',
+      'file_saved_at': 'บันทึกไฟล์ที่:',
+      'export_failed': 'ส่งออกล้มเหลว:',
+      'tap_to_add': 'ยังไม่มีบันทึก แตะ + เพื่อเพิ่ม',
+      'act_fertilizing': 'การใส่ปุ๋ย',
+      'act_spraying': 'การพ่นสารเคมี',
+      'act_watering': 'การให้น้ำ',
+      'act_disease_check': 'การตรวจโรค',
+      'act_harvesting': 'การเก็บเกี่ยว',
+      'act_pruning': 'การตัดแต่งกิ่ง',
+      'heatmap': 'Heatmap',
+      'heatmap_unavailable': 'ไม่พบข้อมูล Heatmap',
+      'heatmap_title': 'แสดง Heatmap',
     },
   };
 

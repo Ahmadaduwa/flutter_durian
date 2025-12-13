@@ -1,7 +1,5 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import 'home_screen.dart'; // This becomes the "Scan" tab
 import 'history_screen.dart';
 import 'encyclopedia_screen.dart';
@@ -19,27 +17,25 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
-  late List<Widget> _pages;
-
   @override
-  void initState() {
-    super.initState();
-    _pages = [
+  Widget build(BuildContext context) {
+    // Create pages here to pass current index state
+    final pages = [
       const DashboardScreen(),
-      HomeScreen(cameras: widget.cameras), // The Scan logic
+      HomeScreen(
+        cameras: widget.cameras,
+        isActive: _currentIndex == 1, // Activate only when selected
+      ),
       const HistoryScreen(),
       const EncyclopediaScreen(),
       const SettingsScreen(),
     ];
-  }
 
-  @override
-  Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
       valueListenable: AppLocalizations.languageNotifier,
       builder: (context, lang, child) {
         return Scaffold(
-          body: IndexedStack(index: _currentIndex, children: _pages),
+          body: IndexedStack(index: _currentIndex, children: pages),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _currentIndex,
             onDestinationSelected: (index) {
@@ -49,7 +45,7 @@ class _MainScreenState extends State<MainScreen> {
             },
             backgroundColor: Colors.white,
             elevation: 3,
-            indicatorColor: Colors.greenAccent.withOpacity(0.5),
+            indicatorColor: Colors.greenAccent.withValues(alpha: 0.5),
             destinations: [
               NavigationDestination(
                 icon: const Icon(Icons.dashboard_outlined),
